@@ -10791,10 +10791,19 @@ function wirePro(){
   if($("yuPrivacy")) $("yuPrivacy").onclick=()=>openLink(PRO_LINKS.privacy);
   if($("yuOss")) $("yuOss").onclick=()=>{ Pulse.buzz(6); ossNotices(); };
 }
-/* usage events: Ossa sends none. 23 Oct: the analytics code, its empty token and the Settings switch were
-   removed; track() stays as a no-op so the many call sites need no change. Adding analytics later needs a new build,
-   the privacy label (Analytics) and the privacy policy updated together. */
-function track(ev,props){}
+/* usage events (30 Nov, Andrej: "yes" to the funnel audit's fix 1). Only the funnel leaves the phone: how far the
+   intro got, that the paywall showed, and what happened when Start was tapped. They go to the phone as {t:"funnel"},
+   which native/purchases.js stores as RevenueCat attributes on the same random app user ID the subscription
+   already uses. No new service, no names, answers, workouts or health data. Every other track() call stays a no-op.
+   The privacy policy and the App Store privacy label (Product Interaction, Analytics, not linked) change with it. */
+function track(ev,props){
+  try{
+    if(!NATIVE.on||!/^(onboarding_step|paywall_view|paywall_cta|purchase|purchase_cancel|purchase_error)$/.test(ev)) return;
+    const p=props||{}, k={};
+    ["step","id","where","plan","trial"].forEach(x=>{ if(p[x]!=null) k[x]=typeof p[x]==="boolean"?p[x]:String(p[x]).slice(0,40); });
+    nsend({t:"funnel",ev,p:k});
+  }catch(e){}
+}
 /* the nudges: next 7 days from the plan, in the body's voice, then a few gentle ones if Ossa isn't opened */
 const REM_SLOTS=[["morning","Morning","07:30"],["lunch","Lunch","12:30"],["evening","Evening","18:30"]];
 function regionOf(k){ return REGION_ORDER.find(r=>REGIONS[r].muscles.includes(k)); }

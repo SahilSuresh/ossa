@@ -129,3 +129,43 @@ export async function manage() {
     return false;
   }
 }
+
+// The funnel (30 Nov): a few RevenueCat attributes on this customer, so the dashboard's Customers list shows how far
+// each install got before the paywall. Strings only; no names, answers, workouts or health data ever go in here.
+//   ob_step      furthest intro step this session, e.g. "09 days" (the paywall is "19 pro"); "done" after the intro
+//   paywall_at   when the paywall first showed this session (ISO time); paywall_where: onboarding, lock, plan…
+//   cta_plan     the plan last tapped on Start; cta_result: tapped, trial, paid, cancelled or error
+const F = { step: -1, seen: false };
+export function funnel(ev, p) {
+  if (!P || !ready || !ev) return;
+  p = p || {};
+  const a = {};
+  if (ev === "onboarding_step") {
+    const n = Number(p.step);
+    if (p.id === "freed") a.ob_step = "done";
+    else if (Number.isFinite(n) && n > F.step) {
+      F.step = n;
+      a.ob_step = String(n).padStart(2, "0") + " " + String(p.id || "");
+      if (p.id === "pro") {
+        ev = "paywall_view";
+        p = { where: "onboarding" };
+      }
+    }
+  }
+  if (ev === "paywall_view" && !F.seen) {
+    F.seen = true;
+    a.paywall_at = new Date().toISOString();
+    a.paywall_where = String(p.where || "");
+  }
+  if (ev === "paywall_cta") {
+    a.cta_plan = String(p.plan || "");
+    a.cta_result = "tapped";
+  }
+  if (ev === "purchase") a.cta_result = p.trial ? "trial" : "paid";
+  if (ev === "purchase_cancel") a.cta_result = "cancelled";
+  if (ev === "purchase_error") a.cta_result = "error";
+  if (!Object.keys(a).length) return;
+  try {
+    P.setAttributes(a);
+  } catch (e) {}
+}

@@ -142,7 +142,7 @@ How they were made:
   > - Google MediaPipe Pose Landmarker for the posture scan. It runs on the device with usage logging off; photos are never uploaded.
   > - Local notifications only (no push server).
   > - Weather (optional): MET Norway's Locationforecast API (api.met.no), called by the app itself only while it's open. It receives approximate coordinates rounded to about 1 km and an app User-Agent ("Ossa/1.0.0 https://getossa.app"), with no account or device identifier. The user can type a town instead of sharing location. Apple's geocoder (part of iOS) turns the rounded position or the typed town into a place name. Credited in avatar > Settings > Open-source licences.
-  > - No analytics, advertising, AI or login services.
+  > - No analytics service, advertising, AI or login services. RevenueCat stores a few funnel attributes (furthest intro step, paywall shown, Start result) on the anonymous subscription ID.
   > - (Only for a Codemagic build with the Sentry DSN set; leave this line out for an EAS build from build-for-app-store.bat, which has no DSN:) Crash reports go to Sentry: the error, the device model and iOS version, with no name, email or account.
   >
   > 5. REGIONS: Ossa works the same in every country and region. No features or content differ by region. The app is in English.
@@ -152,9 +152,10 @@ How they were made:
 - **Contact:** your name, phone and email.
 
 ## App Privacy (the "nutrition label")
-Apple counts data as **collected** only when it leaves the device. Health data, check-ins and photos stay on the phone, so they're not collected. Analytics are off (the Mixpanel token in the app is empty).
+Apple counts data as **collected** only when it leaves the device. Health data, check-ins and photos stay on the phone, so they're not collected. There is no analytics service; the only usage data is the funnel attributes below.
 - The one exception is **RevenueCat**. It handles subscriptions and sends purchase history with an anonymous app user ID. Declare:
   - **Purchases → Purchase History:** used for App Functionality, not linked to the user's identity, not used for tracking.
+  - **Usage Data → Product Interaction** (from the 30 Nov funnel build): RevenueCat attributes for the furthest intro step, paywall shown and the Start result. Used for Analytics, not linked to the user's identity, not used for tracking.
 - **Location (from the build that ships a weather feature):** the app sends approximate coordinates to MET Norway for the weather, and MET keeps the IP address and the coordinates of each request in its logs. Declare:
   - **Location → Coarse Location:** used for App Functionality, not linked to the user's identity, not used for tracking. Precise location is never collected (iPhone asks for reduced accuracy; Android has fine location blocked).
   - The privacy policy at getossa.app/privacy needs a matching line (location, MET Norway). Andrej updates the site.

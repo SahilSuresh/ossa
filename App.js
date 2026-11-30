@@ -303,6 +303,7 @@ function Main() {
           else send({ t: "health", ...r });
         } else if (m.t === "health:read") await readHealth();
         else if (m.t === "health:settings") Health.openSettings();
+        else if (m.t === "funnel") IAP.funnel(m.ev, m.p); // intro steps, paywall shown, Start tapped: RevenueCat attributes
         else if (m.t === "iap:offerings") send({ t: "iap:offerings", ...(await IAP.offerings()) });
         else if (m.t === "iap:buy") send({ t: "iap:result", pkg: m.pkg, ...(await IAP.buy(m.pkg)) });
         else if (m.t === "iap:restore") send({ t: "iap:restore", ...(await IAP.restore()) });
